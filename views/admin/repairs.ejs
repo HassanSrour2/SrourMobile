@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<h1 class="page-title" style="margin-bottom:0">Repair requests</h1>
+<%- include('../partials/admin-nav') %>
+<%- include('../partials/status-filter', { basePath: '/admin/repairs' }) %>
+
+<div class="card-surface table-card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Request</th><th>Customer</th><th>Device</th><th>Sent on</th><th>Status</th><th class="num">Estimate</th><th></th></tr></thead>
+      <tbody>
+        <% if (!result.data.length) { %><tr><td colspan="7" class="text-center text-muted-ink py-4">No repair requests.</td></tr><% } %>
+        <% result.data.forEach((repair) => { %>
+          <tr>
+            <td><strong>#<%= repair.repair_id %></strong></td>
+            <td><%= repair.customer_name %><div class="text-muted-ink small"><%= repair.customer_phone %></div></td>
+            <td><%= repair.brand %> <%= repair.model %></td>
+            <td><%= fmt.date(repair.created_at) %></td>
+            <td><span class="status status-<%= fmt.tone(repair.status) %>"><%= fmt.label(repair.status) %></span></td>
+            <td class="num"><%= repair.estimated_cost === null ? '—' : fmt.money(repair.estimated_cost) %></td>
+            <td class="num"><a class="btn btn-outline-secondary btn-sm" href="/admin/repairs/<%= repair.repair_id %>">Open</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/pagination', { result, basePath: '/admin/repairs' }) %>
+<%- include('../partials/footer') %>

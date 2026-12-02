@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<h1 class="page-title" style="margin-bottom:0">Users</h1>
+<%- include('../partials/admin-nav') %>
+
+<div class="chip-row">
+  <a class="chip-link <%= !role ? 'active' : '' %>" href="/admin/users">Everyone</a>
+  <% roles.forEach((name) => { %>
+    <a class="chip-link <%= role === name ? 'active' : '' %>" href="/admin/users<%= fmt.qs({ role: name }) %>"><%= fmt.label(name) %>s</a>
+  <% }) %>
+</div>
+
+<div class="card-surface table-card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Role</th><th></th></tr></thead>
+      <tbody>
+        <% result.data.forEach((user) => { %>
+          <tr>
+            <td><strong><%= user.full_name %></strong><% if (user.user_id === currentUser.id) { %> <span class="text-muted-ink">(you)</span><% } %></td>
+            <td><%= user.email %></td>
+            <td><%= user.phone %></td>
+            <td><%= fmt.date(user.created_at) %></td>
+            <td><span class="status status-<%= fmt.tone(user.role) %>"><%= fmt.label(user.role) %></span></td>
+            <td class="num">
+              <% if (user.user_id !== currentUser.id) { %>
+                <form class="inline-form" action="/admin/users/<%= user.user_id %>/role" method="post">
+                  <%- csrfField() %>
+                  <input type="hidden" name="role" value="<%= user.role === 'admin' ? 'customer' : 'admin' %>">
+                  <button class="btn btn-outline-secondary btn-sm" type="submit"><%= user.role === 'admin' ? 'Make customer' : 'Make admin' %></button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/pagination', { result, basePath: '/admin/users', query }) %>
+<%- include('../partials/footer') %>

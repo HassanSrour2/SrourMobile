@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<h1 class="page-title"><%= heading %></h1>
+
+<form class="card-surface filter-bar" action="/shop" method="get">
+  <div class="chip-row">
+    <a class="chip-link <%= !filters.category ? 'active' : '' %>" href="/shop<%= fmt.qs({ search: filters.search }) %>">All</a>
+    <% navCategories.forEach((category) => { %>
+      <a class="chip-link <%= filters.category && filters.category.toLowerCase() === category.name.toLowerCase() ? 'active' : '' %>"
+         href="/shop<%= fmt.qs({ category: category.name, search: filters.search }) %>"><%= category.name %></a>
+    <% }) %>
+  </div>
+  <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="f-search">Search</label>
+      <input class="form-control" id="f-search" type="search" name="search" value="<%= filters.search || '' %>" placeholder="Name, brand or spec">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="f-min">Min price ($)</label>
+      <input class="form-control" id="f-min" type="number" min="0" step="1" name="minPrice" value="<%= filters.minPrice !== undefined ? filters.minPrice : '' %>">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="f-max">Max price ($)</label>
+      <input class="form-control" id="f-max" type="number" min="0" step="1" name="maxPrice" value="<%= filters.maxPrice !== undefined ? filters.maxPrice : '' %>">
+    </div>
+    <div class="col-12 col-md-2">
+      <label class="form-label" for="f-sort">Sort by</label>
+      <select class="form-select" id="f-sort" name="sort">
+        <% Object.entries(sorts).forEach(([key, option]) => { %>
+          <option value="<%= key %>" <%= sort === key ? 'selected' : '' %>><%= option.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-grid"><button class="btn btn-primary" type="submit">Apply</button></div>
+  </div>
+</form>
+
+<p class="text-muted-ink mb-3"><%= result.total %> product<%= result.total === 1 ? '' : 's' %></p>
+
+<% if (result.data.length) { %>
+  <div class="product-grid">
+    <% result.data.forEach((product) => { %><%- include('partials/product-card', { product }) %><% }) %>
+  </div>
+  <%- include('partials/pagination', { result, basePath: '/shop', query }) %>
+<% } else { %>
+  <div class="card-surface empty-state">
+    <h2>No products found</h2>
+    <p>Try a different search or remove a filter.</p>
+    <a class="btn btn-outline-primary" href="/shop">Show all products</a>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

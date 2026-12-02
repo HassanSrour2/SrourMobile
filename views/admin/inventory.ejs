@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<h1 class="page-title" style="margin-bottom:0">Inventory</h1>
+<%- include('../partials/admin-nav') %>
+
+<div class="chip-row">
+  <a class="chip-link <%= !lowOnly ? 'active' : '' %>" href="/admin/inventory">All products</a>
+  <a class="chip-link <%= lowOnly ? 'active' : '' %>" href="/admin/inventory?low_stock=true">Low stock (<%= lowCount %>)</a>
+</div>
+
+<div class="card-surface table-card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Product</th><th>Category</th><th class="num">In stock</th><th class="num">Alert at</th><th>Level</th><th></th></tr></thead>
+      <tbody>
+        <% if (!rows.length) { %><tr><td colspan="6" class="text-center text-muted-ink py-4">Nothing is low on stock.</td></tr><% } %>
+        <% rows.forEach((row) => { %>
+          <tr class="<%= row.is_low ? 'stock-low' : '' %>">
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img class="thumb-sm" src="<%= row.image_url || '/images/logo.svg' %>" alt="">
+                <div><strong><%= row.name %></strong><div class="text-muted-ink small"><%= row.brand %></div></div>
+              </div>
+            </td>
+            <td><%= row.category %></td>
+            <td class="num"><strong><%= row.stock_quantity %></strong></td>
+            <td class="num"><%= row.low_stock_threshold %></td>
+            <td><span class="status status-<%= row.stock_quantity === 0 ? 'danger' : row.is_low ? 'warn' : 'success' %>"><%= row.stock_quantity === 0 ? 'Out of stock' : row.is_low ? 'Low' : 'OK' %></span></td>
+            <td class="num"><a class="btn btn-outline-secondary btn-sm" href="/admin/inventory/<%= row.product_id %>">Manage</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

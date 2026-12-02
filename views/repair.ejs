@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+
+<nav class="breadcrumb-lite" aria-label="Breadcrumb"><a href="/repairs">My repairs</a> / Request #<%= repair.repair_id %></nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h2 m-0">Repair #<%= repair.repair_id %></h1>
+  <span class="status status-<%= fmt.tone(repair.status) %>"><%= fmt.label(repair.status) %></span>
+</div>
+
+<% if (repair.status === 'waiting_approval') { %>
+  <div class="alert alert-warning">We are waiting for your approval of the estimated cost. Please contact us at <a href="tel:+96178805468">+961 78 805 468</a> to confirm.</div>
+<% } else if (repair.status === 'ready_for_pickup') { %>
+  <div class="alert alert-success">Good news: your device is ready for pickup.</div>
+<% } %>
+
+<div class="two-col">
+  <section class="card-surface form-card">
+    <h2 class="h5 mb-3">Your device</h2>
+    <dl class="kv">
+      <dt>Device</dt><dd><%= repair.brand %> <%= repair.model %> (<%= fmt.label(repair.device_type) %>)</dd>
+      <dt>Problem</dt><dd style="white-space:pre-line"><%= repair.issue_description %></dd>
+      <dt>Sent on</dt><dd><%= fmt.dateTime(repair.created_at) %></dd>
+      <dt>Estimated cost</dt><dd><%= repair.estimated_cost === null ? 'Not set yet. We will tell you after the diagnosis.' : fmt.money(repair.estimated_cost) %></dd>
+    </dl>
+  </section>
+
+  <section class="card-surface form-card">
+    <h2 class="h5 mb-3">Progress</h2>
+    <ul class="timeline">
+      <% repair.updates.slice().reverse().forEach((update, index) => { %>
+        <li class="<%= index === 0 ? 'latest' : '' %>">
+          <span class="status status-<%= fmt.tone(update.status) %>"><%= fmt.label(update.status) %></span>
+          <div class="when"><%= fmt.dateTime(update.updated_at) %> &middot; <%= update.updated_by_name %></div>
+          <% if (update.note) { %><p class="note"><%= update.note %></p><% } %>
+        </li>
+      <% }) %>
+      <li class="<%= repair.updates.length ? '' : 'latest' %>">
+        <span class="status status-info">Received</span>
+        <div class="when"><%= fmt.dateTime(repair.created_at) %></div>
+        <p class="note">We received your request.</p>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

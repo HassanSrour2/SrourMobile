@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+
+<div id="homeCarousel" class="carousel slide hero" data-bs-ride="carousel" data-bs-interval="4000" aria-label="Featured devices">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+    <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+    <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+  </div>
+  <div class="carousel-inner">
+    <div class="carousel-item active"><a href="/shop?category=iPhone"><img src="/images/phones/homePic1.webp" alt="iPhone 17 Pro"></a></div>
+    <div class="carousel-item"><a href="/shop?category=iPhone"><img src="/images/phones/homePic2.webp" alt="iPhone Air, the thinnest iPhone ever"></a></div>
+    <div class="carousel-item"><a href="/shop?category=iPhone"><img src="/images/phones/homePic3.webp" alt="iPhone 17 in five colors"></a></div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#homeCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#homeCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>
+  </button>
+</div>
+
+<section class="section" aria-labelledby="cat-heading">
+  <div class="section-head"><h2 id="cat-heading">Shop by category</h2><a href="/shop">All products &rarr;</a></div>
+  <div class="category-grid">
+    <% categories.forEach((category) => { %>
+      <a class="category-tile" href="/shop?category=<%= encodeURIComponent(category.name) %>">
+        <img src="<%= category.image_url || '/images/logo.svg' %>" alt="" loading="lazy">
+        <div><strong><%= category.name %></strong><span>Browse &rarr;</span></div>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="best-heading">
+  <div class="section-head"><h2 id="best-heading">Best sellers</h2><a href="/shop">See more &rarr;</a></div>
+  <% if (bestSellers.length) { %>
+    <div class="product-grid">
+      <% bestSellers.forEach((product) => { %><%- include('partials/product-card', { product }) %><% }) %>
+    </div>
+  <% } else { %>
+    <div class="card-surface empty-state"><p>Products are coming soon.</p></div>
+  <% } %>
+</section>
+
+<section class="section" aria-label="Why shop with us">
+  <div class="feature-grid">
+    <div class="card-surface feature"><span class="icon-wrap"><svg class="icon"><use href="#i-shield"/></svg></span><div><h3>100% original</h3><p>Brand new devices and accessories with warranty.</p></div></div>
+    <div class="card-surface feature"><span class="icon-wrap"><svg class="icon"><use href="#i-truck"/></svg></span><div><h3>Fast delivery</h3><p>2&ndash;5 business days, depending on your location.</p></div></div>
+    <div class="card-surface feature"><span class="icon-wrap"><svg class="icon"><use href="#i-tool"/></svg></span><div><h3>Repairs you can track</h3><p>Send a request and follow every step online.</p></div></div>
+    <div class="card-surface feature"><span class="icon-wrap"><svg class="icon"><use href="#i-headset"/></svg></span><div><h3>Friendly support</h3><p>Real people who answer questions quickly.</p></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="repair-banner">
+    <div>
+      <h2>Broken screen? Battery not lasting?</h2>
+      <p>Tell us what is wrong with your device. We diagnose it, send you the estimated cost, and you follow the repair status from your account.</p>
+    </div>
+    <a class="btn btn-accent btn-lg" href="/repairs/new">Request a repair</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

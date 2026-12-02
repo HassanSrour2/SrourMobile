@@ -1,0 +1,45 @@
+<%- include('../partials/header') %>
+<h1 class="page-title" style="margin-bottom:0">Categories</h1>
+<%- include('../partials/admin-nav') %>
+
+<div class="two-col" style="grid-template-columns: 1.6fr 1fr">
+  <section class="card-surface table-card">
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Name</th><th class="num">Products</th><th></th></tr></thead>
+        <tbody>
+          <% categories.forEach((category) => { %>
+            <tr>
+              <td>
+                <form class="d-flex gap-2" action="/admin/categories/<%= category.category_id %>" method="post">
+                  <%- csrfField() %>
+                  <label class="visually-hidden" for="cat-<%= category.category_id %>">Category name</label>
+                  <input class="form-control form-control-sm" id="cat-<%= category.category_id %>" name="name" value="<%= category.name %>" maxlength="50" required>
+                  <button class="btn btn-outline-secondary btn-sm" type="submit">Rename</button>
+                </form>
+              </td>
+              <td class="num"><%= category.product_count %></td>
+              <td class="num">
+                <form class="inline-form" action="/admin/categories/<%= category.category_id %>/delete" method="post" onsubmit="return confirm('Delete this category?')">
+                  <%- csrfField() %>
+                  <button class="btn btn-outline-danger btn-sm" type="submit" <%= category.product_count > 0 ? 'disabled title="Only empty categories can be deleted"' : '' %>>Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card-surface form-card">
+    <h2 class="h5 mb-3">Add a category</h2>
+    <form action="/admin/categories" method="post">
+      <%- csrfField() %>
+      <label class="form-label" for="new-cat">Name</label>
+      <input class="form-control mb-3" id="new-cat" name="name" maxlength="50" required placeholder="Smartwatches">
+      <button class="btn btn-primary" type="submit">Add category</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/footer') %>

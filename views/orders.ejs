@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+
+<h1 class="page-title">My orders</h1>
+
+<%- include('partials/status-filter', { basePath: '/orders' }) %>
+
+<% if (!result.data.length) { %>
+  <div class="card-surface empty-state">
+    <h2>No orders yet</h2>
+    <p>When you place an order, it will appear here.</p>
+    <a class="btn btn-primary" href="/shop">Start shopping</a>
+  </div>
+<% } else { %>
+  <div class="card-surface table-card">
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+        <tbody>
+          <% result.data.forEach((order) => { %>
+            <tr>
+              <td><strong>#<%= order.order_id %></strong></td>
+              <td><%= fmt.date(order.order_date) %></td>
+              <td><%= order.item_count %></td>
+              <td><span class="status status-<%= fmt.tone(order.status) %>"><%= fmt.label(order.status) %></span></td>
+              <td class="num"><strong><%= fmt.money(order.total_amount) %></strong></td>
+              <td class="num"><a href="/orders/<%= order.order_id %>">View</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <%- include('partials/pagination', { result, basePath: '/orders' }) %>
+<% } %>
+
+<%- include('partials/footer') %>

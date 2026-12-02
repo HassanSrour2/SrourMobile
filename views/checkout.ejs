@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+
+<h1 class="page-title">Checkout</h1>
+
+<% if (errors.length) { %>
+  <div class="alert alert-danger" role="alert">
+    <ul class="mb-0 ps-3"><% errors.forEach((message) => { %><li><%= message %></li><% }) %></ul>
+  </div>
+<% } %>
+
+<form class="cart-layout" action="/checkout" method="post" novalidate>
+  <%- csrfField() %>
+  <div>
+    <section class="card-surface form-card mb-4">
+      <h2 class="h5 mb-3">Delivery address</h2>
+      <label class="form-label" for="shippingAddress">Where should we deliver your order?</label>
+      <textarea class="form-control" id="shippingAddress" name="shippingAddress" rows="3" maxlength="500" required placeholder="Name, street, building, city"><%= values.shippingAddress || '' %></textarea>
+    </section>
+
+    <section class="card-surface form-card">
+      <h2 class="h5 mb-3">Payment method</h2>
+      <label class="option-card">
+        <input type="radio" name="paymentMethod" value="card" <%= (values.paymentMethod || 'card') === 'card' ? 'checked' : '' %>>
+        <span><strong>Card</strong><small>Pay now. Your order is confirmed immediately.</small></span>
+      </label>
+      <label class="option-card">
+        <input type="radio" name="paymentMethod" value="cash_on_delivery" <%= values.paymentMethod === 'cash_on_delivery' ? 'checked' : '' %>>
+        <span><strong>Cash on delivery</strong><small>Pay the courier when your order arrives.</small></span>
+      </label>
+    </section>
+  </div>
+
+  <aside class="card-surface summary" aria-label="Order summary">
+    <h2>Order summary</h2>
+    <% cart.items.forEach((item) => { %>
+      <div class="summary-row"><span><%= item.quantity %> &times; <%= item.name %></span><span><%= fmt.money(item.line_total) %></span></div>
+    <% }) %>
+    <div class="summary-row"><span>Delivery</span><span>Free</span></div>
+    <div class="summary-row total"><span>Total</span><span><%= fmt.money(cart.total) %></span></div>
+    <button class="btn btn-accent w-100 mt-3 btn-lg" type="submit">Place order</button>
+    <a class="btn btn-outline-secondary w-100 mt-2" href="/cart">Back to cart</a>
+  </aside>
+</form>
+
+<%- include('partials/footer') %>

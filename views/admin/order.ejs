@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+<h1 class="page-title" style="margin-bottom:0">Order #<%= order.order_id %></h1>
+<%- include('../partials/admin-nav') %>
+
+<div class="cart-layout">
+  <div>
+    <section class="card-surface table-card mb-4">
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+          <tbody>
+            <% order.items.forEach((item) => { %>
+              <tr>
+                <td><div class="d-flex align-items-center gap-3"><img class="thumb-sm" src="<%= item.image_url || '/images/logo.svg' %>" alt=""><%= item.name %></div></td>
+                <td class="num"><%= fmt.money(item.unit_price) %></td>
+                <td class="num"><%= item.quantity %></td>
+                <td class="num"><strong><%= fmt.money(item.line_total) %></strong></td>
+              </tr>
+            <% }) %>
+          </tbody>
+          <tfoot><tr><td colspan="3" class="num"><strong>Total</strong></td><td class="num"><strong><%= fmt.money(order.total_amount) %></strong></td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="card-surface form-card">
+      <h2 class="h5 mb-3">Customer</h2>
+      <dl class="kv">
+        <dt>Name</dt><dd><%= order.customer_name %></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= order.customer_email %>"><%= order.customer_email %></a></dd>
+        <dt>Deliver to</dt><dd style="white-space:pre-line"><%= order.shipping_address %></dd>
+        <dt>Placed on</dt><dd><%= fmt.dateTime(order.order_date) %></dd>
+        <dt>Payments</dt>
+        <dd>
+          <% if (!order.payments.length) { %>&mdash;<% } %>
+          <% order.payments.forEach((payment) => { %>
+            <div><%= fmt.label(payment.method) %> &middot; <%= fmt.money(payment.amount) %> <span class="status status-<%= fmt.tone(payment.status) %>"><%= fmt.label(payment.status) %></span></div>
+          <% }) %>
+        </dd>
+      </dl>
+    </section>
+  </div>
+
+  <aside class="card-surface summary">
+    <h2>Status</h2>
+    <p><span class="status status-<%= fmt.tone(order.status) %>"><%= fmt.label(order.status) %></span></p>
+    <% if (order.status === 'cancelled') { %>
+      <p class="text-muted-ink small mb-0">A cancelled order cannot be changed. Its items are back in stock.</p>
+    <% } else { %>
+      <form action="/admin/orders/<%= order.order_id %>/status" method="post">
+        <%- csrfField() %>
+        <label class="form-label" for="status">Change status to</label>
+        <select class="form-select mb-3" id="status" name="status">
+          <% statuses.forEach((name) => { %>
+            <option value="<%= name %>" <%= order.status === name ? 'selected' : '' %>><%= fmt.label(name) %></option>
+          <% }) %>
+        </select>
+        <button class="btn btn-primary w-100" type="submit">Update status</button>
+        <p class="form-text mb-0 mt-2">Choosing <strong>Cancelled</strong> puts every item back in stock and refunds a paid order.</p>
+      </form>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,7 @@
+<%# Chips that filter a list by status. Needs: basePath, statuses, status (the active one, or undefined). %>
+<div class="chip-row">
+  <a class="chip-link <%= !status ? 'active' : '' %>" href="<%= basePath %>">All</a>
+  <% statuses.forEach((name) => { %>
+    <a class="chip-link <%= status === name ? 'active' : '' %>" href="<%= basePath %><%= fmt.qs({ status: name }) %>"><%= fmt.label(name) %></a>
+  <% }) %>
+</div>

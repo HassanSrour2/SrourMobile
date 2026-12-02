@@ -1,0 +1,19 @@
+{
+  "name": "web1-project",
+  "version": "1.0.0",
+  "description": "Srour Mobile - online mobile store and device repair service (Node.js, Express, EJS, MySQL)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:setup": "node scripts/setup-db.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^5.2.1",
+    "express-mysql-session": "^3.0.3",
+    "express-session": "^1.18.2",
+    "mysql2": "^3.11.0"
+  }
+}

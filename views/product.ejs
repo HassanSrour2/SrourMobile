@@ -1,0 +1,62 @@
+<%- include('partials/header') %>
+<%
+  const stock = item.stock_quantity;
+  const isAdmin = locals.currentUser && currentUser.role === 'admin';
+  const specs = fmt.specLines(item.description);
+%>
+
+<nav class="breadcrumb-lite" aria-label="Breadcrumb">
+  <a href="/">Home</a> / <a href="/shop?category=<%= encodeURIComponent(item.category) %>"><%= item.category %></a> / <%= item.name %>
+</nav>
+
+<div class="product-layout">
+  <div class="card-surface product-image">
+    <img src="<%= item.image_url || '/images/logo.svg' %>" alt="<%= item.name %>">
+  </div>
+
+  <div class="card-surface product-info">
+    <div class="brand-line"><%= item.brand %> &middot; <%= item.category %></div>
+    <h1><%= item.name %></h1>
+    <div class="product-price"><%= fmt.money(item.price) %></div>
+
+    <% if (stock <= 0) { %>
+      <span class="stock-flag out" style="position:static">Out of stock</span>
+    <% } else if (stock <= item.low_stock_threshold) { %>
+      <span class="stock-flag low" style="position:static">Only <%= stock %> left in stock</span>
+    <% } else { %>
+      <span class="stock-flag in" style="position:static">In stock</span>
+    <% } %>
+
+    <% if (specs.length) { %>
+      <ul class="spec-list">
+        <% specs.forEach((line) => { %><li><%= line %></li><% }) %>
+      </ul>
+    <% } %>
+
+    <% if (isAdmin) { %>
+      <a class="btn btn-outline-primary" href="/admin/products/<%= item.product_id %>/edit">Edit this product</a>
+    <% } else if (stock > 0) { %>
+      <form class="buy-row" action="/cart/add" method="post">
+        <%- csrfField() %>
+        <input type="hidden" name="productId" value="<%= item.product_id %>">
+        <input type="hidden" name="returnTo" value="/products/<%= item.product_id %>">
+        <input class="form-control qty" type="number" name="quantity" value="1" min="1" max="<%= stock %>" aria-label="Quantity">
+        <button class="btn btn-outline-primary" type="submit"><svg class="icon"><use href="#i-cart"/></svg> Add to cart</button>
+        <button class="btn btn-accent" type="submit" name="buyNow" value="1">Buy now</button>
+      </form>
+    <% } else { %>
+      <button class="btn btn-secondary" disabled>Currently unavailable</button>
+    <% } %>
+  </div>
+</div>
+
+<% if (related.length) { %>
+  <section class="section">
+    <div class="section-head"><h2>More in <%= item.category %></h2></div>
+    <div class="product-grid">
+      <% related.forEach((product) => { %><%- include('partials/product-card', { product }) %><% }) %>
+    </div>
+  </section>
+<% } %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+<h1 class="page-title" style="margin-bottom:0"><%= product.name %></h1>
+<%- include('../partials/admin-nav') %>
+
+<div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width:640px">
+  <div class="card-surface stat"><div class="value"><%= product.stock_quantity %></div><div class="name">In stock</div></div>
+  <div class="card-surface stat"><div class="value"><%= product.low_stock_threshold %></div><div class="name">Low-stock alert at</div></div>
+</div>
+
+<div class="two-col">
+  <section class="card-surface form-card">
+    <h2 class="h5 mb-3">Restock</h2>
+    <p class="text-muted-ink small">New units arrived. This adds to the current stock.</p>
+    <form action="/admin/inventory/<%= product.product_id %>/restock" method="post">
+      <%- csrfField() %>
+      <label class="form-label" for="restock-qty">Units received</label>
+      <input class="form-control mb-3" id="restock-qty" type="number" name="quantity" min="1" step="1" required>
+      <label class="form-label" for="restock-note">Note (optional)</label>
+      <input class="form-control mb-3" id="restock-note" name="note" placeholder="Supplier delivery">
+      <button class="btn btn-primary" type="submit">Add stock</button>
+    </form>
+  </section>
+
+  <section class="card-surface form-card">
+    <h2 class="h5 mb-3">Adjust</h2>
+    <p class="text-muted-ink small">For damaged or miscounted items. Use a negative number to remove units.</p>
+    <form action="/admin/inventory/<%= product.product_id %>/adjust" method="post">
+      <%- csrfField() %>
+      <label class="form-label" for="adjust-qty">Change (+ or &minus;)</label>
+      <input class="form-control mb-3" id="adjust-qty" type="number" name="quantityChange" step="1" required placeholder="-2">
+      <label class="form-label" for="adjust-note">Reason</label>
+      <input class="form-control mb-3" id="adjust-note" name="note" placeholder="Damaged in storage">
+      <button class="btn btn-outline-primary" type="submit">Adjust stock</button>
+    </form>
+  </section>
+</div>
+
+<section class="card-surface table-card mt-4">
+  <div class="panel-head"><h2>Stock history</h2></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>When</th><th>Type</th><th class="num">Change</th><th>By</th><th>Note</th></tr></thead>
+      <tbody>
+        <% movements.forEach((move) => { %>
+          <tr>
+            <td><%= fmt.dateTime(move.created_at) %></td>
+            <td><span class="status status-<%= fmt.tone(move.reason) %>"><%= fmt.label(move.reason) %></span></td>
+            <td class="num"><strong><%= move.quantity_change > 0 ? '+' : '' %><%= move.quantity_change %></strong></td>
+            <td><%= move.user_name || (move.order_id ? 'Order #' + move.order_id : 'System') %></td>
+            <td><%= move.note || '' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../partials/footer') %>

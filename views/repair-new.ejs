@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+
+<div class="auth-wrap" style="max-width:720px; margin-top:2rem">
+  <div class="card-surface form-card">
+    <h1 class="h2">Request a repair</h1>
+    <p class="text-muted-ink">Tell us about your device and what is wrong with it. We will diagnose it and send you an estimated cost.</p>
+
+    <% if (errors.length) { %>
+      <div class="alert alert-danger" role="alert">
+        <ul class="mb-0 ps-3"><% errors.forEach((message) => { %><li><%= message %></li><% }) %></ul>
+      </div>
+    <% } %>
+
+    <form action="/repairs" method="post" novalidate>
+      <%- csrfField() %>
+      <div class="form-grid">
+        <div>
+          <label class="form-label" for="deviceType">Type of device</label>
+          <select class="form-select" id="deviceType" name="deviceType" required>
+            <% deviceTypes.forEach((type) => { %>
+              <option value="<%= type %>" <%= values.deviceType === type ? 'selected' : '' %>><%= fmt.label(type) %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="brand">Brand</label>
+          <input class="form-control" id="brand" name="brand" value="<%= values.brand || '' %>" maxlength="50" required placeholder="Apple">
+        </div>
+        <div class="full">
+          <label class="form-label" for="model">Model</label>
+          <input class="form-control" id="model" name="model" value="<%= values.model || '' %>" maxlength="100" required placeholder="iPhone 14">
+        </div>
+        <div class="full">
+          <label class="form-label" for="issueDescription">What is the problem?</label>
+          <textarea class="form-control" id="issueDescription" name="issueDescription" rows="5" required placeholder="Describe what happens, when it started and anything you already tried."><%= values.issueDescription || '' %></textarea>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-accent" type="submit">Send request</button>
+        <a class="btn btn-outline-secondary" href="/repairs">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

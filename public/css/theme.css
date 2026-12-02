@@ -1,0 +1,202 @@
+/* =====================================================================
+   theme.css  -  the colour palette of Srour Mobile, in one place.
+
+   Change a colour here and the whole site follows. Everything in
+   site.css uses these variables, and the Bootstrap overrides at the
+   bottom make Bootstrap's own buttons, links, forms and alerts use
+   them too.
+
+   The idea: ONE hue family (deep navy -> blue), cool-tinted neutrals,
+   and ONE warm accent (amber) used only for the main call to action.
+   Every text/background pair below has a contrast ratio of at least 4.5:1.
+   ===================================================================== */
+
+:root {
+  /* Navy: header bar, footer, headings */
+  --navy-950: #081426;
+  --navy-900: #0b1f3a;
+  --navy-800: #12315c;
+
+  /* Blue: buttons, links, focus rings, highlights */
+  --blue-700: #174bb0;
+  --blue-600: #1d5fd6;
+  --blue-100: #d4e3fc;
+  --blue-50:  #eaf1fe;
+
+  /* Amber: the single warm accent (buy now, sale, low-stock) */
+  --amber-500: #ffb020;
+  --amber-600: #f59e0b;
+
+  /* Neutrals, tinted slightly blue so they sit well with the navy */
+  --bg:       #f4f7fb;
+  --surface:  #ffffff;
+  --border:   #dbe3ee;
+  --border-strong: #c3cfdf;
+  --ink:      #0b1f3a;   /* main text */
+  --muted:    #5b6b82;   /* secondary text */
+  --on-dark:  #c9d4e5;   /* text on navy */
+  --on-dark-muted: #9fb0c9;
+
+  /* Status colours: text on a pale background of the same family */
+  --success-ink: #0f6b3a;  --success-bg: #e3f6ea;  --success-line: #b9e4c9;
+  --warn-ink:    #7a4a00;  --warn-bg:    #fff1cc;  --warn-line:    #f3d98a;
+  --danger-ink:  #a61d24;  --danger-bg:  #fde8ea;  --danger-line:  #f5b9bd;
+  --info-ink:    #174bb0;  --info-bg:    #e3edfd;  --info-line:    #b9d0f7;
+  --neutral-ink: #475569;  --neutral-bg: #e9eef5;  --neutral-line: #cfd8e5;
+
+  /* Shape and depth */
+  --radius:    14px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(11, 31, 58, .06), 0 2px 8px rgba(11, 31, 58, .05);
+  --shadow-md: 0 8px 24px rgba(11, 31, 58, .12);
+
+  --font: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* ---- Bootstrap 5.3 variables, pointed at the palette above ---- */
+  --bs-body-font-family: var(--font);
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--bg);
+  --bs-secondary-color: var(--muted);
+  --bs-border-color: var(--border);
+  --bs-primary: var(--blue-600);
+  --bs-primary-rgb: 29, 95, 214;
+  --bs-link-color: var(--blue-600);
+  --bs-link-color-rgb: 29, 95, 214;
+  --bs-link-hover-color: var(--blue-700);
+  --bs-link-hover-color-rgb: 23, 75, 176;
+  --bs-border-radius: var(--radius-sm);
+  --bs-focus-ring-color: rgba(29, 95, 214, .25);
+
+  --bs-success: var(--success-ink);
+  --bs-success-text-emphasis: var(--success-ink);
+  --bs-success-bg-subtle: var(--success-bg);
+  --bs-success-border-subtle: var(--success-line);
+  --bs-warning: var(--amber-600);
+  --bs-warning-text-emphasis: var(--warn-ink);
+  --bs-warning-bg-subtle: var(--warn-bg);
+  --bs-warning-border-subtle: var(--warn-line);
+  --bs-danger: var(--danger-ink);
+  --bs-danger-text-emphasis: var(--danger-ink);
+  --bs-danger-bg-subtle: var(--danger-bg);
+  --bs-danger-border-subtle: var(--danger-line);
+  --bs-info: var(--blue-600);
+  --bs-info-text-emphasis: var(--info-ink);
+  --bs-info-bg-subtle: var(--info-bg);
+  --bs-info-border-subtle: var(--info-line);
+}
+
+/* ---- Bootstrap components in the new colours ---- */
+
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--radius-sm);
+}
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--blue-600);
+  --bs-btn-border-color: var(--blue-600);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--blue-700);
+  --bs-btn-hover-border-color: var(--blue-700);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--navy-800);
+  --bs-btn-active-border-color: var(--navy-800);
+  --bs-btn-focus-shadow-rgb: 29, 95, 214;
+  --bs-btn-disabled-bg: var(--blue-600);
+  --bs-btn-disabled-border-color: var(--blue-600);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--blue-700);
+  --bs-btn-border-color: var(--blue-600);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--blue-600);
+  --bs-btn-hover-border-color: var(--blue-600);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--blue-700);
+  --bs-btn-active-border-color: var(--blue-700);
+  --bs-btn-focus-shadow-rgb: 29, 95, 214;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--navy-800);
+  --bs-btn-border-color: var(--border-strong);
+  --bs-btn-hover-color: var(--navy-900);
+  --bs-btn-hover-bg: var(--blue-50);
+  --bs-btn-hover-border-color: var(--blue-600);
+  --bs-btn-active-color: var(--navy-900);
+  --bs-btn-active-bg: var(--blue-100);
+  --bs-btn-active-border-color: var(--blue-600);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--danger-ink);
+  --bs-btn-border-color: var(--danger-line);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--danger-ink);
+  --bs-btn-hover-border-color: var(--danger-ink);
+  --bs-btn-active-bg: var(--danger-ink);
+  --bs-btn-active-border-color: var(--danger-ink);
+}
+
+/* The one warm accent: the main call to action ("Buy now", "Request a repair"). */
+.btn-accent {
+  --bs-btn-color: var(--navy-900);
+  --bs-btn-bg: var(--amber-500);
+  --bs-btn-border-color: var(--amber-500);
+  --bs-btn-hover-color: var(--navy-900);
+  --bs-btn-hover-bg: var(--amber-600);
+  --bs-btn-hover-border-color: var(--amber-600);
+  --bs-btn-active-color: var(--navy-900);
+  --bs-btn-active-bg: var(--amber-600);
+  --bs-btn-active-border-color: var(--amber-600);
+  --bs-btn-focus-shadow-rgb: 255, 176, 32;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--border-strong);
+  background-color: var(--surface);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 .25rem rgba(29, 95, 214, .2);
+}
+
+.form-check-input:checked {
+  background-color: var(--blue-600);
+  border-color: var(--blue-600);
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: .9rem;
+  color: var(--navy-900);
+}
+
+.alert {
+  --bs-alert-border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+.page-link {
+  --bs-pagination-color: var(--blue-700);
+  --bs-pagination-hover-color: var(--blue-700);
+  --bs-pagination-hover-bg: var(--blue-50);
+  --bs-pagination-focus-color: var(--blue-700);
+  --bs-pagination-focus-bg: var(--blue-50);
+  --bs-pagination-border-color: var(--border);
+}
+
+.page-item.active .page-link {
+  --bs-pagination-active-bg: var(--blue-600);
+  --bs-pagination-active-border-color: var(--blue-600);
+}
+
+.carousel-indicators [data-bs-target] {
+  background-color: var(--navy-900);
+}

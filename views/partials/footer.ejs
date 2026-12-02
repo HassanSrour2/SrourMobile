@@ -1,0 +1,47 @@
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <span class="logo-on-dark"><img src="/images/logo.svg" alt="<%= siteName %>"></span>
+          <p>Original Apple devices and accessories, plus a repair service you can follow online.</p>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="/shop">All products</a></li>
+            <% (locals.navCategories || []).forEach((category) => { %>
+              <li><a href="/shop?category=<%= encodeURIComponent(category.name) %>"><%= category.name %></a></li>
+            <% }) %>
+          </ul>
+        </div>
+        <div>
+          <h4>Help</h4>
+          <ul>
+            <li><a href="/repairs/new">Repair service</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/contact">Contact us</a></li>
+            <li><a href="/about">About us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Visit us</h4>
+          <ul>
+            <li>Beirut, Lebanon</li>
+            <li><a href="tel:+96178805468">+961 78 805 468</a></li>
+            <li><a href="mailto:support@srourmobile.com">support@srourmobile.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <%= new Date().getFullYear() %> <%= siteName %>. All rights reserved.</span>
+        <span>Designed and developed by <strong>Hassan Srour</strong>.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

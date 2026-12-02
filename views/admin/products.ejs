@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <h1 class="page-title" style="margin-bottom:0">Products</h1>
+  <a class="btn btn-primary" href="/admin/products/new">Add a product</a>
+</div>
+<%- include('../partials/admin-nav') %>
+
+<form class="card-surface filter-bar" action="/admin/products" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label class="form-label" for="p-search">Search</label>
+      <input class="form-control" id="p-search" name="search" value="<%= filters.search || '' %>" placeholder="Name, brand or spec">
+    </div>
+    <div class="col-8 col-md-4">
+      <label class="form-label" for="p-cat">Category</label>
+      <select class="form-select" id="p-cat" name="category">
+        <option value="">All categories</option>
+        <% categories.forEach((category) => { %>
+          <option value="<%= category.name %>" <%= filters.category && filters.category.toLowerCase() === category.name.toLowerCase() ? 'selected' : '' %>><%= category.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-4 col-md-3 d-grid"><button class="btn btn-primary" type="submit">Filter</button></div>
+  </div>
+</form>
+
+<div class="card-surface table-card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr></thead>
+      <tbody>
+        <% if (!result.data.length) { %><tr><td colspan="5" class="text-center text-muted-ink py-4">No products match.</td></tr><% } %>
+        <% result.data.forEach((product) => { %>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img class="thumb-sm" src="<%= product.image_url || '/images/logo.svg' %>" alt="">
+                <div><a href="/products/<%= product.product_id %>"><strong><%= product.name %></strong></a><div class="text-muted-ink small"><%= product.brand %></div></div>
+              </div>
+            </td>
+            <td><%= product.category %></td>
+            <td class="num"><%= fmt.money(product.price) %></td>
+            <td class="num">
+              <a href="/admin/inventory/<%= product.product_id %>"><span class="status status-<%= product.stock_quantity === 0 ? 'danger' : product.stock_quantity <= product.low_stock_threshold ? 'warn' : 'success' %>"><%= product.stock_quantity %></span></a>
+            </td>
+            <td class="num">
+              <a class="btn btn-outline-secondary btn-sm" href="/admin/products/<%= product.product_id %>/edit">Edit</a>
+              <form class="inline-form" action="/admin/products/<%= product.product_id %>/delete" method="post" onsubmit="return confirm('Delete <%= product.name.replace(/'/g, "\\'") %>? This cannot be undone.')">
+                <%- csrfField() %>
+                <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/pagination', { result, basePath: '/admin/products' }) %>
+<%- include('../partials/footer') %>

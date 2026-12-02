@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <h1 class="page-title" style="margin-bottom:.5rem">My repairs</h1>
+  <a class="btn btn-accent" href="/repairs/new">New repair request</a>
+</div>
+
+<%- include('partials/status-filter', { basePath: '/repairs' }) %>
+
+<% if (!result.data.length) { %>
+  <div class="card-surface empty-state">
+    <h2>No repair requests yet</h2>
+    <p>Something wrong with your device? Send us a request and we will take care of it.</p>
+    <a class="btn btn-primary" href="/repairs/new">Request a repair</a>
+  </div>
+<% } else { %>
+  <div class="card-surface table-card">
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Request</th><th>Device</th><th>Sent on</th><th>Status</th><th class="num">Estimate</th><th></th></tr></thead>
+        <tbody>
+          <% result.data.forEach((repair) => { %>
+            <tr>
+              <td><strong>#<%= repair.repair_id %></strong></td>
+              <td><%= repair.brand %> <%= repair.model %> <span class="text-muted-ink">(<%= fmt.label(repair.device_type) %>)</span></td>
+              <td><%= fmt.date(repair.created_at) %></td>
+              <td><span class="status status-<%= fmt.tone(repair.status) %>"><%= fmt.label(repair.status) %></span></td>
+              <td class="num"><%= repair.estimated_cost === null ? '—' : fmt.money(repair.estimated_cost) %></td>
+              <td class="num"><a href="/repairs/<%= repair.repair_id %>">Track</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <%- include('partials/pagination', { result, basePath: '/repairs' }) %>
+<% } %>
+
+<%- include('partials/footer') %>

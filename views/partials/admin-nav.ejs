@@ -1,0 +1,17 @@
+<%# The row of admin sections. Needs: adminPage (the section being shown). %>
+<%
+  const sections = [
+    ['dashboard', '/admin', 'Dashboard'],
+    ['products', '/admin/products', 'Products'],
+    ['categories', '/admin/categories', 'Categories'],
+    ['inventory', '/admin/inventory', 'Inventory'],
+    ['orders', '/admin/orders', 'Orders'],
+    ['repairs', '/admin/repairs', 'Repairs'],
+    ['users', '/admin/users', 'Users'],
+  ];
+%>
+<nav class="admin-nav" aria-label="Admin sections">
+  <% sections.forEach(([key, href, name]) => { %>
+    <a href="<%= href %>" class="<%= locals.adminPage === key ? 'active' : '' %>"><%= name %></a>
+  <% }) %>
+</nav>

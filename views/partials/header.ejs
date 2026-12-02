@@ -1,0 +1,109 @@
+<%
+  // Values the navbar needs. They come from middlewares/locals.js, loadUser.js and flash.js.
+  const user = locals.currentUser;
+  const isAdmin = Boolean(user && user.role === 'admin');
+  const path = locals.currentPath || '/';
+  const active = (p) => (path === p || path.startsWith(p + '/') ? 'active' : '');
+  const pageTitle = locals.title ? `${locals.title} | ${siteName}` : siteName;
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageTitle %></title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f3a'/%3E%3Crect x='10' y='5' width='12' height='22' rx='3' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='1.4' fill='%23ffb020'/%3E%3C/svg%3E">
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/theme.css" rel="stylesheet">
+  <link href="/css/site.css" rel="stylesheet">
+</head>
+<body>
+  <%- include('icons') %>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="/" aria-label="<%= siteName %> home">
+          <img src="/images/logo.svg" alt="<%= siteName %>">
+        </a>
+
+        <form class="search" action="/shop" method="get" role="search">
+          <input type="search" name="search" placeholder="Search phones, tablets, accessories" aria-label="Search products" value="<%= locals.filters && locals.filters.search ? locals.filters.search : '' %>">
+          <button type="submit" aria-label="Search"><svg class="icon"><use href="#i-search"/></svg></button>
+        </form>
+
+        <div class="account-nav">
+          <% if (!isAdmin) { %>
+            <a class="nav-action <%= active('/cart') %>" href="/cart" aria-label="Cart">
+              <svg class="icon"><use href="#i-cart"/></svg><span class="label">Cart</span>
+              <% if (locals.cartCount > 0) { %><span class="cart-badge"><%= cartCount %></span><% } %>
+            </a>
+          <% } %>
+
+          <% if (user) { %>
+            <div class="dropdown">
+              <button class="nav-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <svg class="icon"><use href="#i-user"/></svg><span class="label"><%= user.fullName.split(' ')[0] %></span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><h6 class="dropdown-header"><%= user.email %></h6></li>
+                <% if (isAdmin) { %>
+                  <li><a class="dropdown-item" href="/admin">Dashboard</a></li>
+                <% } else { %>
+                  <li><a class="dropdown-item" href="/orders">My orders</a></li>
+                  <li><a class="dropdown-item" href="/repairs">My repairs</a></li>
+                <% } %>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form action="/logout" method="post">
+                    <%- locals.csrfField ? csrfField() : '' %>
+                    <button class="dropdown-item" type="submit"><svg class="icon"><use href="#i-logout"/></svg> Log out</button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+          <% } else { %>
+            <a class="nav-action <%= active('/login') %>" href="/login"><svg class="icon"><use href="#i-user"/></svg><span class="label">Log in</span></a>
+            <a class="btn btn-primary btn-sm d-none d-md-inline-block" href="/register">Sign up</a>
+          <% } %>
+
+          <button class="menu-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#siteMenu" aria-controls="siteMenu" aria-expanded="false" aria-label="Open menu">
+            <svg class="icon"><use href="#i-menu"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="mainnav" aria-label="Main">
+      <div class="container">
+        <div class="collapse d-lg-block" id="siteMenu">
+          <form class="search mobile-only-search d-lg-none" action="/shop" method="get" role="search" style="max-width:none">
+            <input type="search" name="search" placeholder="Search products" aria-label="Search products">
+            <button type="submit" aria-label="Search" style="color:var(--navy-800)"><svg class="icon"><use href="#i-search"/></svg></button>
+          </form>
+          <ul class="mainnav-list">
+            <li><a href="/shop" class="<%= path === '/shop' && !locals.activeCategory ? 'active' : '' %>">All products</a></li>
+            <% (locals.navCategories || []).forEach((category) => { %>
+              <li><a href="/shop?category=<%= encodeURIComponent(category.name) %>" class="<%= path === '/shop' && locals.activeCategory && locals.activeCategory.toLowerCase() === category.name.toLowerCase() ? 'active' : '' %>"><%= category.name %></a></li>
+            <% }) %>
+            <% if (!isAdmin) { %><li><a href="/repairs/new" class="<%= path === '/repairs/new' ? 'active' : '' %>">Repair service</a></li><% } %>
+            <li><a href="/about" class="<%= active('/about') %>">About us</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <% if (locals.flash && flash.length) { %>
+        <div class="flash-wrap" role="status">
+          <% flash.forEach((message) => { %>
+            <div class="alert alert-<%= message.type %> alert-dismissible fade show" role="alert">
+              <%= message.message %>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>

@@ -1,0 +1,65 @@
+<%- include('../partials/header') %>
+<h1 class="page-title" style="margin-bottom:0">Admin dashboard</h1>
+<%- include('../partials/admin-nav') %>
+
+<div class="stat-grid">
+  <a class="card-surface stat" href="/admin/orders"><div class="value"><%= summary.openOrders %></div><div class="name">Open orders</div></a>
+  <a class="card-surface stat" href="/admin/repairs"><div class="value"><%= summary.openRepairs %></div><div class="name">Open repairs</div></a>
+  <a class="card-surface stat <%= summary.lowStock > 0 ? 'alert-stat' : '' %>" href="/admin/inventory?low_stock=true"><div class="value"><%= summary.lowStock %></div><div class="name">Low-stock products</div></a>
+  <a class="card-surface stat" href="/admin/products"><div class="value"><%= summary.products %></div><div class="name">Products</div></a>
+  <a class="card-surface stat" href="/admin/users?role=customer"><div class="value"><%= summary.customers %></div><div class="name">Customers</div></a>
+  <div class="card-surface stat"><div class="value"><%= fmt.money(summary.revenue) %></div><div class="name">Revenue (without cancelled)</div></div>
+</div>
+
+<div class="two-col">
+  <section class="card-surface table-card">
+    <div class="panel-head"><h2>Latest orders</h2><a href="/admin/orders">All orders</a></div>
+    <% if (!summary.recentOrders.length) { %><div class="panel-body text-muted-ink">No orders yet.</div><% } else { %>
+      <div class="table-responsive"><table class="table"><tbody>
+        <% summary.recentOrders.forEach((order) => { %>
+          <tr>
+            <td><a href="/admin/orders/<%= order.order_id %>">#<%= order.order_id %></a></td>
+            <td><%= order.customer_name %><div class="text-muted-ink small"><%= fmt.date(order.order_date) %></div></td>
+            <td><span class="status status-<%= fmt.tone(order.status) %>"><%= fmt.label(order.status) %></span></td>
+            <td class="num"><%= fmt.money(order.total_amount) %></td>
+          </tr>
+        <% }) %>
+      </tbody></table></div>
+    <% } %>
+  </section>
+
+  <section class="card-surface table-card">
+    <div class="panel-head"><h2>Latest repair requests</h2><a href="/admin/repairs">All repairs</a></div>
+    <% if (!summary.recentRepairs.length) { %><div class="panel-body text-muted-ink">No repair requests yet.</div><% } else { %>
+      <div class="table-responsive"><table class="table"><tbody>
+        <% summary.recentRepairs.forEach((repair) => { %>
+          <tr>
+            <td><a href="/admin/repairs/<%= repair.repair_id %>">#<%= repair.repair_id %></a></td>
+            <td><%= repair.brand %> <%= repair.model %><div class="text-muted-ink small"><%= repair.customer_name %> &middot; <%= fmt.date(repair.created_at) %></div></td>
+            <td><span class="status status-<%= fmt.tone(repair.status) %>"><%= fmt.label(repair.status) %></span></td>
+          </tr>
+        <% }) %>
+      </tbody></table></div>
+    <% } %>
+  </section>
+</div>
+
+<% if (summary.lowStockProducts.length) { %>
+  <section class="card-surface table-card mt-4">
+    <div class="panel-head"><h2>Products to restock</h2><a href="/admin/inventory?low_stock=true">See all</a></div>
+    <div class="table-responsive"><table class="table">
+      <thead><tr><th>Product</th><th>Category</th><th class="num">In stock</th><th class="num">Alert at</th><th></th></tr></thead>
+      <tbody>
+        <% summary.lowStockProducts.forEach((product) => { %>
+          <tr>
+            <td><%= product.name %></td><td><%= product.category %></td>
+            <td class="num"><span class="status status-<%= product.stock_quantity === 0 ? 'danger' : 'warn' %>"><%= product.stock_quantity %></span></td>
+            <td class="num"><%= product.low_stock_threshold %></td>
+            <td class="num"><a href="/admin/inventory/<%= product.product_id %>">Restock</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  </section>
+<% } %>
+<%- include('../partials/footer') %>

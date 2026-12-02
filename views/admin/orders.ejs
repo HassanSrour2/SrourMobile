@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<h1 class="page-title" style="margin-bottom:0">Orders</h1>
+<%- include('../partials/admin-nav') %>
+<%- include('../partials/status-filter', { basePath: '/admin/orders' }) %>
+
+<div class="card-surface table-card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody>
+        <% if (!result.data.length) { %><tr><td colspan="7" class="text-center text-muted-ink py-4">No orders.</td></tr><% } %>
+        <% result.data.forEach((order) => { %>
+          <tr>
+            <td><strong>#<%= order.order_id %></strong></td>
+            <td><%= order.customer_name %><div class="text-muted-ink small"><%= order.customer_email %></div></td>
+            <td><%= fmt.date(order.order_date) %></td>
+            <td><%= order.item_count %></td>
+            <td><span class="status status-<%= fmt.tone(order.status) %>"><%= fmt.label(order.status) %></span></td>
+            <td class="num"><strong><%= fmt.money(order.total_amount) %></strong></td>
+            <td class="num"><a class="btn btn-outline-secondary btn-sm" href="/admin/orders/<%= order.order_id %>">Open</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/pagination', { result, basePath: '/admin/orders' }) %>
+<%- include('../partials/footer') %>

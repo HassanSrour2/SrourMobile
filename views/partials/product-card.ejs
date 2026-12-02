@@ -1,0 +1,29 @@
+<%# One product in a grid. Needs: product. Admins don't shop, so they get no "Add to cart" button. %>
+<%
+  const stock = product.stock_quantity;
+  const canBuy = stock > 0 && !(locals.currentUser && currentUser.role === 'admin');
+%>
+<article class="product-card">
+  <% if (stock <= 0) { %>
+    <span class="stock-flag out">Out of stock</span>
+  <% } else if (stock <= product.low_stock_threshold) { %>
+    <span class="stock-flag low">Only <%= stock %> left</span>
+  <% } %>
+  <div class="thumb">
+    <img src="<%= product.image_url || '/images/logo.svg' %>" alt="<%= product.name %>" loading="lazy">
+  </div>
+  <div class="body">
+    <span class="category"><%= product.category %></span>
+    <h3><a href="/products/<%= product.product_id %>"><%= product.name %></a></h3>
+    <span class="price"><%= fmt.money(product.price) %></span>
+    <% if (canBuy) { %>
+      <form class="actions" action="/cart/add" method="post">
+        <%- csrfField() %>
+        <input type="hidden" name="productId" value="<%= product.product_id %>">
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="returnTo" value="<%= locals.currentUrl || '/shop' %>">
+        <button class="btn btn-outline-primary btn-sm w-100" type="submit"><svg class="icon"><use href="#i-cart"/></svg> Add to cart</button>
+      </form>
+    <% } %>
+  </div>
+</article>

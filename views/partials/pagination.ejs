@@ -1,0 +1,18 @@
+<%# Page links. Needs: result (page, totalPages), basePath, query (the active filters, kept in every link). %>
+<% if (result.totalPages > 1) { %>
+  <nav class="pager" aria-label="Pages">
+    <ul class="pagination mb-0">
+      <li class="page-item <%= result.page <= 1 ? 'disabled' : '' %>">
+        <a class="page-link" href="<%= basePath %><%= fmt.qs({ ...query, page: result.page - 1 }) %>">Previous</a>
+      </li>
+      <% for (let number = 1; number <= result.totalPages; number++) { %>
+        <li class="page-item <%= number === result.page ? 'active' : '' %>">
+          <a class="page-link" href="<%= basePath %><%= fmt.qs({ ...query, page: number }) %>"><%= number %></a>
+        </li>
+      <% } %>
+      <li class="page-item <%= result.page >= result.totalPages ? 'disabled' : '' %>">
+        <a class="page-link" href="<%= basePath %><%= fmt.qs({ ...query, page: result.page + 1 }) %>">Next</a>
+      </li>
+    </ul>
+  </nav>
+<% } %>

@@ -1,0 +1,62 @@
+<%- include('partials/header') %>
+<%
+  const flow = ['pending', 'paid', 'processing', 'shipped', 'delivered'];
+  const position = flow.indexOf(order.status);
+%>
+
+<nav class="breadcrumb-lite" aria-label="Breadcrumb"><a href="/orders">My orders</a> / Order #<%= order.order_id %></nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h2 m-0">Order #<%= order.order_id %></h1>
+  <span class="status status-<%= fmt.tone(order.status) %>"><%= fmt.label(order.status) %></span>
+</div>
+
+<% if (order.status === 'cancelled') { %>
+  <div class="alert alert-danger">This order was cancelled.</div>
+<% } else { %>
+  <div class="card-surface form-card mb-4">
+    <ol class="stepper" aria-label="Order progress">
+      <% flow.forEach((step, index) => { %>
+        <li class="<%= index < position ? 'done' : index === position ? 'current' : '' %>"><%= fmt.label(step) %></li>
+      <% }) %>
+    </ol>
+  </div>
+<% } %>
+
+<div class="cart-layout">
+  <div class="card-surface table-card">
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          <% order.items.forEach((item) => { %>
+            <tr>
+              <td><div class="d-flex align-items-center gap-3"><img class="thumb-sm" src="<%= item.image_url || '/images/logo.svg' %>" alt=""><a href="/products/<%= item.product_id %>"><%= item.name %></a></div></td>
+              <td class="num"><%= fmt.money(item.unit_price) %></td>
+              <td class="num"><%= item.quantity %></td>
+              <td class="num"><strong><%= fmt.money(item.line_total) %></strong></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside class="card-surface summary" aria-label="Order details">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>Placed on</dt><dd><%= fmt.dateTime(order.order_date) %></dd>
+      <dt>Deliver to</dt><dd style="white-space:pre-line"><%= order.shipping_address %></dd>
+      <dt>Payment</dt>
+      <dd>
+        <% if (!order.payments.length) { %>&mdash;<% } %>
+        <% order.payments.forEach((payment) => { %>
+          <div><%= fmt.label(payment.method) %> <span class="status status-<%= fmt.tone(payment.status) %>"><%= fmt.label(payment.status) %></span></div>
+        <% }) %>
+      </dd>
+    </dl>
+    <div class="summary-row total"><span>Total</span><span><%= fmt.money(order.total_amount) %></span></div>
+  </aside>
+</div>
+
+<%- include('partials/footer') %>
